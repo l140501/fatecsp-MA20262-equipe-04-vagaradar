@@ -1,0 +1,174 @@
+// ===================================================================
+// medidas_finais.dax — Etapa V / Etapa 7 (Power BI) — Projeto VagaRadar
+// ILP590 Fatec São Paulo. Origem: medidas_preliminares.dax (Etapa III),
+// com fVagas -> fato_vagas, CargoReferencia -> dim_cargo,
+// Cidades -> dim_cidade, dCalendario -> dim_tempo (views da Etapa IV).
+//
+// COMO USAR NO POWER BI:
+// 1. Crie a tabela vazia "_Medidas" via Página Inicial -> Inserir dados.
+// 2. Abra a Exibição de Consulta DAX (barra lateral esquerda), cole este
+//    arquivo inteiro e clique em "Atualizar o modelo" acima das medidas.
+// ===================================================================
+
+DEFINE
+// -------------------------------------------------------------------
+// 01 Vagas e Salários (KPIs principais da Etapa III)
+// -------------------------------------------------------------------
+MEASURE '_Medidas'[Vagas Postadas] =
+    COUNTROWS( fato_vagas )
+
+MEASURE '_Medidas'[Salário Médio de TI] =
+    AVERAGE( fato_vagas[salario_medio] )
+
+MEASURE '_Medidas'[Salario Medio Brasil] =
+    AVERAGEX(
+        FILTER( fato_vagas, fato_vagas[indice_medio_vs_brasil_ajustado] > 0 ),
+        DIVIDE( fato_vagas[salario_medio], fato_vagas[indice_medio_vs_brasil_ajustado] )
+    )
+
+MEASURE '_Medidas'[Índice Médio vs Brasil] =
+    DIVIDE( [Salário Médio de TI], [Salario Medio Brasil] )
+
+MEASURE '_Medidas'[Qtd Vagas Remotas] =
+    CALCULATE( [Vagas Postadas], fato_vagas[modelo_trabalho] = "Remote" )
+
+MEASURE '_Medidas'[% Vagas Remotas] =
+    DIVIDE( [Qtd Vagas Remotas] + 0, [Vagas Postadas] )
+
+// -------------------------------------------------------------------
+// 02 Referência Novo CAGED e Comparativos
+// -------------------------------------------------------------------
+MEASURE '_Medidas'[Salário Médio CAGED] =
+    AVERAGE( dim_cargo[salario_medio_caged] )
+
+MEASURE '_Medidas'[Diferença vs CAGED] =
+    [Salário Médio de TI] - [Salário Médio CAGED]
+
+MEASURE '_Medidas'[Diferença vs CAGED %] =
+    DIVIDE( [Diferença vs CAGED], [Salário Médio CAGED] )
+
+MEASURE '_Medidas'[Participação %] =
+    DIVIDE(
+        [Vagas Postadas],
+        CALCULATE( [Vagas Postadas], ALLSELECTED( dim_cargo ) )
+    )
+
+MEASURE '_Medidas'[Ranking Cargo] =
+    IF(
+        ISINSCOPE( dim_cargo[cargo_referencia] ),
+        RANKX(
+            ALLSELECTED( dim_cargo[cargo_referencia] ),
+            [Vagas Postadas],
+            ,
+            DESC,
+            DENSE
+        )
+    )
+
+// -------------------------------------------------------------------
+// 03 Tempo (Inteligência de Tempo — exige dim_tempo como Tabela de Datas)
+// -------------------------------------------------------------------
+MEASURE '_Medidas'[Vagas Mês Anterior] =
+    CALCULATE( [Vagas Postadas], DATEADD( dim_tempo[data], -1, MONTH ) )
+
+MEASURE '_Medidas'[Cresc. MoM %] =
+    VAR Atual = [Vagas Postadas]
+    VAR Anterior = [Vagas Mês Anterior]
+    RETURN
+        IF( NOT ISBLANK( Atual ), DIVIDE( Atual - Anterior, Anterior ) )
+
+MEASURE '_Medidas'[Vagas Acumulado Ano] =
+    TOTALYTD( [Vagas Postadas], dim_tempo[data] )
+
+// -------------------------------------------------------------------
+// 04 Modalidade de Trabalho e Cores Padronizadas
+// -------------------------------------------------------------------
+MEASURE '_Medidas'[Qtd Vagas Presenciais] =
+    CALCULATE( [Vagas Postadas], fato_vagas[modelo_trabalho] = "On-Site" )
+
+MEASURE '_Medidas'[Qtd Vagas Híbridas] =
+    CALCULATE( [Vagas Postadas], fato_vagas[modelo_trabalho] = "Hybrid" )
+
+MEASURE '_Medidas'[Cor Modelo] =
+    SWITCH(
+        SELECTEDVALUE( fato_vagas[modelo_trabalho] ),
+        "On-Site", "#B20000",
+        "Remote",  "#2F6DB5",
+        "Hybrid",  "#C8962E",
+        "#7F7F7F"
+    )
+
+// -------------------------------------------------------------------
+// 05 Rótulos Dinâmicos
+// -------------------------------------------------------------------
+MEASURE '_Medidas'[Título Executiva] =
+    "Como está o mercado de TI? — " & SELECTEDVALUE( dim_cidade[cidade], "todas as cidades" )
+
+MEASURE '_Medidas'[Período Selecionado] =
+    VAR Ini = CALCULATE( MIN( fato_vagas[data] ) )
+    VAR Fim = CALCULATE( MAX( fato_vagas[data] ) )
+    RETURN
+        IF(
+            ISBLANK( Ini ),
+            "Sem vagas no período",
+            "Vagas de " & FORMAT( Ini, "dd/MM/yyyy" ) & " a " & FORMAT( Fim, "dd/MM/yyyy" )
+        )
+
+// -------------------------------------------------------------------
+// 99 Conferência e Integridade (equivalente a Conf_* da Etapa III e K1/K3)
+// -------------------------------------------------------------------
+MEASURE '_Medidas'[Conf Linhas fato_vagas] =
+    COUNTROWS( fato_vagas )
+
+MEASURE '_Medidas'[Conf Vagas sem Cargo] =
+    COUNTROWS(
+        FILTER(
+            fato_vagas,
+            ISBLANK( fato_vagas[cargo_raw] ) || TRIM( fato_vagas[cargo_raw] ) = ""
+        )
+    ) + 0
+
+MEASURE '_Medidas'[Conf Vagas sem Classificacao CBO] =
+    COUNTROWS(
+        FILTER(
+            fato_vagas,
+            ISBLANK( RELATED( dim_cargo[id_cargo] ) )
+        )
+    ) + 0
+
+MEASURE '_Medidas'[Conf Vagas sem Cidade] =
+    COUNTROWS(
+        FILTER(
+            fato_vagas,
+            ISBLANK( RELATED( dim_cidade[cidade] ) )
+        )
+    ) + 0
+
+MEASURE '_Medidas'[Conf Vagas sem Data] =
+    COUNTROWS(
+        FILTER(
+            fato_vagas,
+            ISBLANK( RELATED( dim_tempo[data] ) )
+        )
+    ) + 0
+
+MEASURE '_Medidas'[Conf PK Duplicada] =
+    ( COUNTROWS( dim_cargo )  - DISTINCTCOUNT( dim_cargo[id_cargo] ) )
+  + ( COUNTROWS( dim_cidade ) - DISTINCTCOUNT( dim_cidade[cidade] ) )
+  + ( COUNTROWS( dim_tempo )  - DISTINCTCOUNT( dim_tempo[data] ) )
+
+MEASURE '_Medidas'[Conf Dif Salário Brasil] =
+    ROUND( AVERAGE( fato_vagas[salario_brasil_estimado] ) - [Salario Medio Brasil], 2 )
+
+MEASURE '_Medidas'[Conf Dif Remotas] =
+    SUM( fato_vagas[flag_remoto] ) - [Qtd Vagas Remotas]
+
+// Teste rápido: KPIs globais (devem bater com K4 da Etapa IV)
+EVALUATE
+ROW(
+    "Vagas Postadas",        [Vagas Postadas],
+    "Salario Medio TI",      ROUND( [Salário Médio de TI], 2 ),
+    "Salario Medio Brasil",  ROUND( [Salario Medio Brasil], 2 ),
+    "Qtd Vagas Remotas",     [Qtd Vagas Remotas],
+    "Pct Vagas Remotas",     ROUND( 100 * [% Vagas Remotas], 1 )
+)

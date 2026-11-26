@@ -1,0 +1,94 @@
+// ===================================================================
+// validacao.dax — Consultas DAX de batimento com o SQL da Etapa IV
+// Execute UMA consulta por vez na Exibição de Consulta DAX (selecione o
+// bloco de EVALUATE até ORDER BY e pressione F5). Compare com evidencias/.
+// ===================================================================
+
+// V-K4) KPIs globais das medidas DAX (= k4_ranking.csv da Etapa IV)
+EVALUATE
+ROW(
+    "vagas_postadas",       [Vagas Postadas],
+    "salario_medio_ti",     ROUND( [Salário Médio de TI], 2 ),
+    "salario_medio_brasil", ROUND( [Salario Medio Brasil], 2 ),
+    "qtd_vagas_remotas",    [Qtd Vagas Remotas]
+)
+
+// V-C1) Ranking dos 10 cargos de referência mais demandados (= c1_ranking.csv)
+EVALUATE
+TOPN(
+    10,
+    SUMMARIZECOLUMNS(
+        dim_cargo[id_cargo],
+        dim_cargo[cargo_referencia],
+        dim_cargo[cbo],
+        dim_cargo[area],
+        "qtd_vagas",              [Vagas Postadas],
+        "salario_medio_ofertado", ROUND( [Salário Médio de TI], 2 ),
+        "salario_medio_caged",    MAX( dim_cargo[salario_medio_caged] )
+    ),
+    [qtd_vagas], DESC,
+    dim_cargo[id_cargo], ASC
+)
+ORDER BY [qtd_vagas] DESC, dim_cargo[id_cargo] ASC
+
+// V-C2) Salário Médio de TI por Cidade e Mês (= c2_ranking.csv)
+EVALUATE
+FILTER(
+    SUMMARIZECOLUMNS(
+        dim_cidade[cidade],
+        dim_tempo[mes],
+        dim_tempo[mes_abrev],
+        "salario_medio_ti", ROUND( [Salário Médio de TI], 2 )
+    ),
+    NOT ISBLANK( [salario_medio_ti] )
+)
+ORDER BY dim_cidade[cidade] ASC, dim_tempo[mes] ASC
+
+// V-C3) Vagas Postadas por Cidade e Mês (= c3_ranking.csv)
+EVALUATE
+FILTER(
+    SUMMARIZECOLUMNS(
+        dim_cidade[cidade],
+        dim_tempo[mes],
+        dim_tempo[mes_abrev],
+        "vagas_postadas", [Vagas Postadas]
+    ),
+    [vagas_postadas] > 0
+)
+ORDER BY dim_cidade[cidade] ASC, dim_tempo[mes] ASC
+
+// V-C4) Quantidade de Vagas Remotas por Cidade e Mês (= c4_ranking.csv)
+EVALUATE
+FILTER(
+    SUMMARIZECOLUMNS(
+        dim_cidade[cidade],
+        dim_tempo[mes],
+        dim_tempo[mes_abrev],
+        "qtd_vagas_remotas", [Qtd Vagas Remotas]
+    ),
+    [qtd_vagas_remotas] > 0
+)
+ORDER BY dim_cidade[cidade] ASC, dim_tempo[mes] ASC
+
+// V-C5) Vagas Postadas e Salário Médio por Dia da Semana (= c5_ranking.csv)
+EVALUATE
+SUMMARIZECOLUMNS(
+    dim_tempo[dia_semana],
+    dim_tempo[nome_dia],
+    "vagas_postadas",   [Vagas Postadas],
+    "salario_medio_ti", ROUND( [Salário Médio de TI], 2 )
+)
+ORDER BY dim_tempo[dia_semana] ASC
+
+// V-CONF) Medidas de conferência e integridade (= k1_ranking.csv e k3_ranking.csv)
+EVALUATE
+ROW(
+    "linhas_fato_vagas",         [Conf Linhas fato_vagas],
+    "vagas_sem_cargo",           [Conf Vagas sem Cargo],
+    "vagas_sem_classif_cbo",     [Conf Vagas sem Classificacao CBO],
+    "vagas_sem_cidade",          [Conf Vagas sem Cidade],
+    "vagas_sem_data",            [Conf Vagas sem Data],
+    "pk_duplicada",              [Conf PK Duplicada],
+    "dif_salario_brasil",        [Conf Dif Salário Brasil],
+    "dif_remotas",               [Conf Dif Remotas]
+)
