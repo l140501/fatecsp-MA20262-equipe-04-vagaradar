@@ -1,0 +1,18 @@
+﻿id_cargo;cargo_referencia;cbo;area;salario_p25;salario_medio;salario_p75;salario_teto;fonte;data_referencia;indice_medio_vs_brasil;indice_p25_vs_brasil
+1;Analista de Desenvolvimento de Sistemas;2124-05;Desenvolvimento;4600;8498;11200;14842;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;2,28x;1,24x
+2;Engenheiro de Aplicativos em Computação;2122-05;Engenharia de Software;7316;13683;17000;24000;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;3,68x;1,97x
+3;Programador de Sistemas de Informação;3171-10;Desenvolvimento;3121;6401;8840;12000;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;1,72x;0,84x
+4;Analista de Testes de Tecnologia da Informação;2124-30;Qualidade (QA);4000;6188;8000;10000;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;1,66x;1,07x
+5;Analista de Suporte Computacional;2124-20;Suporte;2374;4073;4465;7335;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;1,09x;0,64x
+6;Monitorador de Sistemas e Suporte ao Usuário;3172-10;Suporte;1953;2559;2725;3500;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;0,69x;0,52x
+7;Técnico em Manutenção de Equipamentos de Informática;3132-20;Suporte;2000;2505;2658;3300;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;0,67x;0,54x
+8;Operador de Computador (Inclusive Microcomputador);3172-05;Suporte;1800;2373;2500;3222;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;0,64x;0,48x
+9;Analista de Redes e de Comunicação de Dados;2124-10;Redes;3000;6006;8000;11845;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;1,61x;0,81x
+10;Engenheiros de Sistemas Operacionais em Computação;2122-15;Infraestrutura / DevOps;7837;12528;15888;20715;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;3,37x;2,11x
+11;Administrador em Segurança da Informação;2123-20;Segurança;4000;9017;12000;17026;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;2,42x;1,07x
+12;Administrador de Banco de Dados;2123-05;Banco de Dados;5885;9435;12500;15348;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;2,53x;1,58x
+13;Arquiteto de Soluções de Tecnologia da Informação;2124-25;Arquitetura;11004;14873;18000;21000;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;4,00x;2,96x
+14;Analista de Sistemas de Automação;2124-15;Automação;3039;6221;8755;11349;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;1,67x;0,82x
+15;Analista de Negócios;1423-30;Negócios / Produto;3532;7041;8782;13167;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;1,89x;0,95x
+16;Gerente de Projetos de Tecnologia da Informação;1425-20;Gestão;9000;13469;16599;22000;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;3,62x;2,42x
+17;Gerente de Desenvolvimento de Sistemas;1425-10;Gestão;13000;20097;25402;33000;Portal Salário / Novo CAGED (MTE) — Brasil — dados até 08/2026;01/08/2026;5,40x;3,49x
