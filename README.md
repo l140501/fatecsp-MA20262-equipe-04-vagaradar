@@ -185,7 +185,6 @@ O repositório está organizado segundo o padrão acadêmico exigido para as ent
 ### Etapa 4 -- Automação VBA (`01-vba/`)
 
 * Rotina de consulta à API com inclusão incremental de vagas novas, sem duplicação, e emissão de resumo semanal (macros `.bas`).
-* Etapa em desenvolvimento.
 
 ### Etapa 5 -- Banco de Dados Relacional SQLite (`05-sql/`)
 
@@ -207,7 +206,6 @@ O repositório está organizado segundo o padrão acadêmico exigido para as ent
 ### Etapa 6 -- Consumo de API REST (`03-api-web/`)
 
 * Conexão com a API pública de vagas, com tratamento de paginação e carga incremental para enriquecimento da base.
-* Etapa em desenvolvimento.
 
 ### Etapa 7 -- Dashboard no Power BI (`04-powerbi-dashboard/`)
 
